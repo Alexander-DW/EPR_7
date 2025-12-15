@@ -135,16 +135,16 @@ def greedy_approach(graph, cat, house, mode):
     elif mode == "effort":
         """
         run the function with effort as the targeted value
-        which means the end result will have the most amount of effort
+        which means the end result will have the least amount of effort
         than all other possible paths
         """
         while True:
             diss1 = 0
-            eff1 = -1
+            eff1 = 100
             diss2 = 0
-            eff2 = -1
+            eff2 = 100
             diss3 = 0
-            eff3 = -1
+            eff3 = 100
             count = 0
             for key, worth in graph[cur_pos].items():
                 #if cur_pos in key:
@@ -153,11 +153,11 @@ def greedy_approach(graph, cat, house, mode):
                     continue
 
                 if cat == "b" or cat == "d":
-                    if eff1 == -1:
+                    if eff1 == 100:
                         key1 = key.strip(cur_pos) 
                         diss1 = worth[1]
                         eff1 = worth[0]
-                    elif eff2 == -1:
+                    elif eff2 == 100:
                         key2 = key.strip(cur_pos)
                         diss2 = worth[1]
                         eff2 = worth[0]
@@ -167,7 +167,7 @@ def greedy_approach(graph, cat, house, mode):
                         eff3 = worth[0]
 
                 else:
-                    if eff1 == -1:
+                    if eff1 == 100:
                         key1 = key.strip(cur_pos) 
                         diss1 = worth[1]
                         eff1 = worth[0]
@@ -178,36 +178,33 @@ def greedy_approach(graph, cat, house, mode):
                         eff2 = worth[0]
 
             if cat == "b" or cat == "d":
-                if eff1 >= eff2 and eff1 >= eff3:
+                if eff1 <= eff2 and eff1 <= eff3:
                     visited.append(cur_pos)
                     dis_num = dis_num + diss1
-                    print("ADDING:", eff1, "AT NODE:", cur_pos)
                     eff_num = eff_num + eff1
                     cur_pos = key1
-                elif eff2 >= eff1 and eff2 >= eff3:
+                elif eff2 <= eff1 and eff2 <= eff3:
                     visited.append(cur_pos)
                     dis_num = dis_num + diss2
-                    print("ADDING:", eff2, "AT NODE:", cur_pos)
                     eff_num = eff_num + eff2
                     cur_pos = key2
                 else:
                     visited.append(cur_pos)
                     dis_num = dis_num + diss3
-                    print("ADDING:", eff3, "AT NODE:", cur_pos)
                     eff_num = eff_num + eff3
                     cur_pos = key3
 
             else:
-                if eff1 < eff2:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss2
-                    eff_num = eff_num + eff2
-                    cur_pos = key2
-                else:
+                if eff1 <= eff2:
                     visited.append(cur_pos)
                     dis_num = dis_num + diss1
                     eff_num = eff_num + eff1
                     cur_pos = key1
+                else:
+                    visited.append(cur_pos)
+                    dis_num = dis_num + diss2
+                    eff_num = eff_num + eff2
+                    cur_pos = key2
             if cur_pos in ["b", "d"] and count == 3:
                 return visited, (eff_num, dis_num)
             
@@ -223,7 +220,7 @@ def greedy_approach(graph, cat, house, mode):
     elif mode == "combined":
         """
         Find all Pareto optimal paths from start to end node.
-        Returns paths that maximize both effort and distraction values.
+        Returns paths that minimize effort and maximize distraction values.
         """
         # Queue: (current_node, path, cumulative_cost)
         queue = deque([(cat, [cat], (0, 0))])
@@ -253,7 +250,7 @@ def greedy_approach(graph, cat, house, mode):
                         new_cost = (cost[0] + edge_cost[0], cost[1] + edge_cost[1])
                         queue.append((next_node, new_path, new_cost))
         
-        # Find Pareto optimal paths (maximize both values)
+        # Find Pareto optimal paths (min effort and max distraction)
         pareto_paths = []
         
         for i, (path1, cost1) in enumerate(all_paths):
@@ -262,15 +259,15 @@ def greedy_approach(graph, cat, house, mode):
             # Check if this path is dominated by any other path
             for j, (path2, cost2) in enumerate(all_paths):
                 if i != j:
-                    # cost2 dominates cost1 if both values are >= and at least one is >
-                    if (cost2[0] >= cost1[0] and cost2[1] >= cost1[1] and 
-                        (cost2[0] > cost1[0] or cost2[1] > cost1[1])):
+                    # cost2 dominates cost1 if effort is <= and distraction is >=
+                    if (cost2[0] <= cost1[0] and cost2[1] >= cost1[1] and 
+                        (cost2[0] < cost1[0] or cost2[1] > cost1[1])):
                         is_dominated = True
                         break
             
             if not is_dominated:
                 pareto_paths.append((path1, cost1))
-        
+
         return pareto_paths
 
 def optimal_path(graph, start, goal, mode, visited=None, path=None, effort=0, distraction=0):
@@ -333,9 +330,9 @@ if __name__ == "__main__":
     cat, house = positions()
     mode = mode_choice()
     print(greedy_approach(graph, "a", "f", "effort"))
-    # (['a', 'b', 'd', 'f'], (10, 11))
+    # (['a', 'c', 'd', 'f'], (6, 7))
     print(greedy_approach(graph, "a", "f", "combined"))
-    # [(['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'b', 'e', 'f'], (14, 9))]
+    # [(['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'f'], (6, 7))]
     print(greedy_approach(graph, "c", "f", "distraction"))
     # (['c', 'd', 'b', 'a'], (9, 10))
 
