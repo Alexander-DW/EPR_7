@@ -6,7 +6,7 @@ the user can use this module to try to find a path available using the criteria 
 __author__ = "8407548, Winata, 8655943, Quan"
 
 from blatt7_greedyansatz import positions, graph, greedy_approach, mode_choice, optimal_path
-
+import random
 while True:
     cat, house = positions()
     method = input("Which method do you want to use [greedy approach: 1 or optimal approach: 2]: ")
@@ -14,16 +14,9 @@ while True:
          method = input("Please pick either 1 for greedy or 2 for optimal! : ")
     mode = mode_choice()
     if method == "1":
-        if mode == "combined":
-            pareto = greedy_approach(graph, cat, house, mode)
-            if cat == house:
-                print(pareto)
-            else:
-                for result in pareto:
-                    print(result)
-        else:
-            #effort, distraction, path = greedy_ansatz(graph, cat, house, mode)
-            print(greedy_approach(graph, cat, house, mode))
+        result = greedy_approach(graph, cat, house, mode)
+        # result may be more than 1
+        print(random.choice(result))
     else:
         result = optimal_path(graph, cat, house, mode=mode)
         if result is None:

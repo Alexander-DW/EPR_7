@@ -51,11 +51,11 @@ def timeit_result():
     print("Optimal best:", min(optimal_times))
 
 time_result()
-# Greedy time:  0.000408099964261055
-# Optimal time:  0.0005453000194393098
+# Greedy time:  7.479999840143137e-05
+# Optimal time:  5.500000042957254e-05
 timeit_result()
-# Greedy best: 0.028837199963163584
-# Optimal best: 0.035714700003154576
+# Greedy best: 0.04030369999964023
+# Optimal best: 0.04135060000044177
 
 """result : 
 when comparing each method, the greedy method run faster than

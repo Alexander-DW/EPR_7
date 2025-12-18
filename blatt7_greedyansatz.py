@@ -15,6 +15,7 @@ graph = {"a": {"ab": [3, 2], "ac": [1, 0]},
        "e": {"be": [2, 1], "ef": [5, 0]},
        "f": {"df": [3, 4], "ef": [5, 0]}}
 
+
 def positions():
     # to get the positions of the cat and the house
     cat = input("At which location is the cat [a, b, c, d, e, f]: ").lower()
@@ -29,8 +30,8 @@ def positions():
 def greedy_approach(graph, cat, house, mode):
     """
         Docstring for greedy_approach
-        used to get the maximum amount of effort or distraction
-        or combined. the function use four parameters which are graph,
+        used to get the maximum amount of distraction or minimum amount
+        of effort or combined. the function use four parameters which are graph,
         cat, house, and mode
         :param graph: mapping
         :param cat: starting point
@@ -41,11 +42,11 @@ def greedy_approach(graph, cat, house, mode):
 
         Test 1 Normal test distraction:
         >>> print(greedy_approach(graph, "a", "f", "distraction"))
-        (['a', 'b', 'd', 'f'], (10, 11))
+        [(['a', 'b', 'd', 'f'], (10, 11))]
 
         Test 2 Normal test distraction:
         >>> print(greedy_approach(graph, "b", "f", "distraction"))
-        (['b', 'd', 'f'], (7, 9))
+        [(['b', 'd', 'f'], (7, 9))]
 
         Test 3 Negative test distraction:
         >>> print(greedy_approach(graph, "c", "c", "distraction"))
@@ -53,11 +54,11 @@ def greedy_approach(graph, cat, house, mode):
 
         Test 1 Normal test effort:
         >>> print(greedy_approach(graph, "a", "f", "effort"))
-        (['a', 'c', 'd', 'f'], (6, 7))
+        [(['a', 'c', 'd', 'f'], (6, 7))]
 
         Test 2 Normal test effort: 
         >>> print(greedy_approach(graph, "c", "f", "effort"))
-        (['c', 'a', 'b', 'e', 'f'], (11, 3))
+        [(['c', 'd', 'f'], (5, 7))]
 
         Test 3 Negative test effort:
         >>> print(greedy_approach(graph, "a", "a", "effort"))
@@ -65,7 +66,7 @@ def greedy_approach(graph, cat, house, mode):
 
         Test 1 Normal test combined:
         >>> print(greedy_approach(graph, "a", "f", "combined"))
-        [(['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'f'], (6, 7))]
+        [(['a', 'b', 'd', 'c'], (9, 10)), (['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'f'], (6, 7))]
 
         Test 2 Normal test combined:
         >>> print(greedy_approach(graph, "b", "f", "combined"))
@@ -75,239 +76,87 @@ def greedy_approach(graph, cat, house, mode):
         >>> print(greedy_approach(graph, "b", "b", "combined"))
         (['b'], (0, 0))
         """
-    cur_pos = cat
+    """cur_pos = cat
     visited = []
     key1 = None
     key2 = None
-    key3 = None
+    key3 = None"""
     dis_num = 0
     eff_num = 0
     if cat == house:
         return [cat], (eff_num, dis_num)
+
+    # Queue: (current_node, path, cumulative_cost)
+    queue = deque([(cat, [cat], (0, 0))])
     
-    if mode == "distraction":
-        """
-        run the function with distraction as the targeted value
-        which means the end result will have the most amount 
-        of distraction than all other possible paths
-        """
-        while True:
-            diss1 = -1
-            eff1 = 0
-            diss2 = -1
-            eff2 =0
-            diss3 = -1
-            eff3 = 0
-
-            count = 0
-
-            for key, worth in graph[cur_pos].items():
-                #if cur_pos in key:
-                if key.strip(cur_pos) in visited:
-                    count += 1
-                    continue
-
-                if cat == "b" or cat == "d":
-                    if diss1 == -1:
-                        key1 = key.strip(cur_pos) 
-                        diss1 = worth[1]
-                        eff1 = worth[0]
-                    elif diss2 == -1:
-                        key2 = key.strip(cur_pos)
-                        diss2 = worth[1]
-                        eff2 = worth[0]
-                    else:
-                        key3 = key.strip(cur_pos)
-                        diss3 = worth[1]
-                        eff3 = worth[0]
-
-                else:
-                    if diss1 == -1:
-                        key1 = key.strip(cur_pos) 
-                        diss1 = worth[1]
-                        eff1 = worth[0]
-
-                    else:
-                        key2 = key.strip(cur_pos)
-                        diss2 = worth[1]
-                        eff2 = worth[0]
-
-            if cat == "b" or cat == "d":
-                if diss1 >= diss2 and diss1 >= diss3:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss1
-                    eff_num = eff_num + eff1
-                    cur_pos = key1
-                elif diss2 >= diss1 and diss2 >= diss3:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss2
-                    eff_num = eff_num + eff2
-                    cur_pos = key2
-                else:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss3
-                    eff_num = eff_num + eff3
-                    cur_pos = key3
-
-            else:
-                if diss1 < diss2:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss2
-                    eff_num = eff_num + eff2
-                    cur_pos = key2
-                else:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss1
-                    eff_num = eff_num + eff1
-                    cur_pos = key1
-
-            if cur_pos in ["b", "d"] and count == 3:
-                return visited,(eff_num, dis_num + 1)
-            
-            elif cur_pos not in ["b", "d"] and count == 2:
-                return visited,(eff_num, dis_num + 1)
-
-            elif cur_pos == house:
-                visited.append(cur_pos)
-                return visited, (eff_num, dis_num) 
-
-    elif mode == "effort":
-        """
-        run the function with effort as the targeted value
-        which means the end result will have the least amount of effort
-        than all other possible paths
-        """
-        while True:
-            diss1 = 0
-            eff1 = 100
-            diss2 = 0
-            eff2 = 100
-            diss3 = 0
-            eff3 = 100
-            count = 0
-            for key, worth in graph[cur_pos].items():
-                #if cur_pos in key:
-                if key.strip(cur_pos) in visited:
-                    count += 1
-                    continue
-
-                if cat == "b" or cat == "d":
-                    if eff1 == 100:
-                        key1 = key.strip(cur_pos) 
-                        diss1 = worth[1]
-                        eff1 = worth[0]
-                    elif eff2 == 100:
-                        key2 = key.strip(cur_pos)
-                        diss2 = worth[1]
-                        eff2 = worth[0]
-                    else:
-                        key3 = key.strip(cur_pos)
-                        diss3 = worth[1]
-                        eff3 = worth[0]
-
-                else:
-                    if eff1 == 100:
-                        key1 = key.strip(cur_pos) 
-                        diss1 = worth[1]
-                        eff1 = worth[0]
-
-                    else:
-                        key2 = key.strip(cur_pos)
-                        diss2 = worth[1]
-                        eff2 = worth[0]
-
-            if cat == "b" or cat == "d":
-                if eff1 <= eff2 and eff1 <= eff3:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss1
-                    eff_num = eff_num + eff1
-                    cur_pos = key1
-                elif eff2 <= eff1 and eff2 <= eff3:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss2
-                    eff_num = eff_num + eff2
-                    cur_pos = key2
-                else:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss3
-                    eff_num = eff_num + eff3
-                    cur_pos = key3
-
-            else:
-                if eff1 <= eff2:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss1
-                    eff_num = eff_num + eff1
-                    cur_pos = key1
-                else:
-                    visited.append(cur_pos)
-                    dis_num = dis_num + diss2
-                    eff_num = eff_num + eff2
-                    cur_pos = key2
-            if cur_pos in ["b", "d"] and count == 3:
-                return visited, (eff_num - 100, dis_num)
-            
-            elif cur_pos not in ["b", "d"] and count == 2:
-                return visited, (eff_num - 100, dis_num)
-
-            elif cur_pos == house:
-                visited.append(cur_pos)
-                return visited, (eff_num, dis_num)
-
-
+    # Store all paths that reach the destination
+    all_paths = []
     
-    elif mode == "combined":
-        """
-        Find all Pareto optimal paths from start to end node.
-        Returns paths that minimize effort and maximize distraction values.
-        """
-        # Queue: (current_node, path, cumulative_cost)
-        queue = deque([(cat, [cat], (0, 0))])
+    while queue:
+        current, path, cost = queue.popleft()
         
-        # Store all paths that reach the destination
-        all_paths = []
+        # If we reached the destination, save this path
+        if current == house:
+            all_paths.append((path, cost))
+            continue
         
-        while queue:
-            current, path, cost = queue.popleft()
-            
-            # If we reached the destination, save this path
-            if current == house:
-                all_paths.append((path, cost))
-                continue
-            
-            # Explore neighbors
-            if current in graph:
-                for edge_name, edge_cost in graph[current].items():
-                    # Determine the next node from edge name
-                    # Edge name format: "ab" means from 'a' to 'b'
-                    # Find which character in edge_name is NOT the current node
-                    next_node = edge_name.strip(current)
-
-                    # Avoid revisiting nodes (prevent cycles)
-                    if next_node not in path:
-                        new_path = path + [next_node]
-                        new_cost = (cost[0] + edge_cost[0], cost[1] + edge_cost[1])
-                        queue.append((next_node, new_path, new_cost))
+        # Check ONCE per node, not once per edge
+        if current in graph:
+            unvisited_neighbors = []
+    
+            for edge_name, edge_cost in graph[current].items():
+                next_node = edge_name.strip(current)
         
-        # Find Pareto optimal paths (min effort and max distraction)
-        pareto_paths = []
+                if next_node not in path:
+                    unvisited_neighbors.append((next_node, edge_name, edge_cost))
+    
+            # If there are unvisited neighbors, explore them
+            if unvisited_neighbors:
+                for next_node, edge_name, edge_cost in unvisited_neighbors:
+                    new_path = path + [next_node]
+                    new_cost = (cost[0] + edge_cost[0], cost[1] + edge_cost[1])
+                    queue.append((next_node, new_path, new_cost))
+            else:
+                # All neighbors visited = dead end
+                if house not in path and (path, cost) not in all_paths:
+                    all_paths.append((path, cost))
+    
+    # Find Paths according to targeted value
+    use_paths = []
+    
+    for i, (path1, cost1) in enumerate(all_paths):
+        is_dominated = False
         
-        for i, (path1, cost1) in enumerate(all_paths):
-            is_dominated = False
-            
-            # Check if this path is dominated by any other path
-            for j, (path2, cost2) in enumerate(all_paths):
-                if i != j:
+        # Check if this path is dominated by any other path
+        for j, (path2, cost2) in enumerate(all_paths):
+            if i != j:
+                if mode == "combined":
                     # cost2 dominates cost1 if effort is <= and distraction is >=
                     if (cost2[0] <= cost1[0] and cost2[1] >= cost1[1] and 
                         (cost2[0] < cost1[0] or cost2[1] > cost1[1])):
                         is_dominated = True
                         break
-            
-            if not is_dominated:
-                pareto_paths.append((path1, cost1))
+                elif mode == "distraction":
+                    if (cost2[1] >= cost1[1]):
+                        if (cost2[1] == cost1[1]) and (cost2[0] < cost1[0]):
+                            is_dominated = True
+                            break
+                        elif cost2[1] > cost1[1]:
+                            is_dominated = True
+                            break
+                elif mode == "effort":
+                    if cost2[0] <= cost1[0]:
+                         if (cost2[0] == cost1[0]) and (cost2[1] > cost1[1]):
+                            is_dominated = True
+                            break
+                         elif cost2[0] < cost1[0]:
+                             is_dominated = True
+                             break
 
-        return pareto_paths
+        if not is_dominated:
+            use_paths.append((path1, cost1))
+
+    return use_paths
 
 def optimal_path(graph, start, goal, mode, visited=None, path=None, effort=0, distraction=0):
     """
