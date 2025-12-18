@@ -5,7 +5,8 @@ positions, greedy_approach, mode_choice, and optimal_path.
 theese will then be used in the main module to create a concurent running programm
 """
 __author__ = "8407548, Winata, 8655943, Quan"
-from collections import defaultdict, deque
+from collections import deque
+import doctest
 
 graph = {"a": {"ab": [3, 2], "ac": [1, 0]},
        "b": {"ab": [3, 2], "bd": [4, 5], "be": [2, 1]},
@@ -37,6 +38,42 @@ def greedy_approach(graph, cat, house, mode):
         :param mode: choose what value to be maximize
         :return: ([path], (effort, distraction))
         :rtype: tuple[list, tuple[Any | int, Any | int]] | bool
+
+        Test 1 Normal test distraction:
+        >>> print(greedy_approach(graph, "a", "f", "distraction"))
+        (['a', 'b', 'd', 'f'], (10, 11))
+
+        Test 2 Normal test distraction:
+        >>> print(greedy_approach(graph, "b", "f", "distraction"))
+        (['b', 'd', 'f'], (7, 9))
+
+        Test 3 Negative test distraction:
+        >>> print(greedy_approach(graph, "c", "c", "distraction"))
+        (['c'], (0, 0))
+
+        Test 1 Normal test effort:
+        >>> print(greedy_approach(graph, "a", "f", "effort"))
+        (['a', 'c', 'd', 'f'], (6, 7))
+
+        Test 2 Normal test effort: 
+        >>> print(greedy_approach(graph, "c", "f", "effort"))
+        (['c', 'a', 'b', 'e', 'f'], (11, 3))
+
+        Test 3 Negative test effort:
+        >>> print(greedy_approach(graph, "a", "a", "effort"))
+        (['a'], (0, 0))
+
+        Test 1 Normal test combined:
+        >>> print(greedy_approach(graph, "a", "f", "combined"))
+        [(['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'f'], (6, 7))]
+
+        Test 2 Normal test combined:
+        >>> print(greedy_approach(graph, "b", "f", "combined"))
+        [(['b', 'd', 'f'], (7, 9))]
+
+        Test 3 Negative test combined:
+        >>> print(greedy_approach(graph, "b", "b", "combined"))
+        (['b'], (0, 0))
         """
     cur_pos = cat
     visited = []
@@ -45,6 +82,8 @@ def greedy_approach(graph, cat, house, mode):
     key3 = None
     dis_num = 0
     eff_num = 0
+    if cat == house:
+        return [cat], (eff_num, dis_num)
     
     if mode == "distraction":
         """
@@ -123,7 +162,7 @@ def greedy_approach(graph, cat, house, mode):
                     cur_pos = key1
 
             if cur_pos in ["b", "d"] and count == 3:
-                return visited,(eff_num, dis_num)
+                return visited,(eff_num, dis_num + 1)
             
             elif cur_pos not in ["b", "d"] and count == 2:
                 return visited,(eff_num, dis_num + 1)
@@ -206,10 +245,10 @@ def greedy_approach(graph, cat, house, mode):
                     eff_num = eff_num + eff2
                     cur_pos = key2
             if cur_pos in ["b", "d"] and count == 3:
-                return visited, (eff_num, dis_num)
+                return visited, (eff_num - 100, dis_num)
             
             elif cur_pos not in ["b", "d"] and count == 2:
-                return visited, (eff_num + 1, dis_num)
+                return visited, (eff_num - 100, dis_num)
 
             elif cur_pos == house:
                 visited.append(cur_pos)
@@ -271,6 +310,60 @@ def greedy_approach(graph, cat, house, mode):
         return pareto_paths
 
 def optimal_path(graph, start, goal, mode, visited=None, path=None, effort=0, distraction=0):
+    """
+    Docstring for optimal_path
+    this function is used to get the optimal path based on one of the three
+    modes: effort, distraction, or combined. The function uses
+    seven parameters which are graph, cat, house, mode, visited, path,
+    eff_num, and dis_num.
+
+    :param graph: mapping of nodes and edges with [effort, distraction] values
+    :param cat: starting point of the path
+    :param house: destination
+    :param mode: choose optimization rule ('effort', 'distraction', 'combined')
+    :param visited: set of already visited nodes to avoid cycles
+    :param path: list of nodes representing the current path
+    :param eff_num: number of effort value along the path
+    :param dis_num: number of distraction value along the path
+    :return: (effort, distraction, [path]) for one optimal path
+    :rtype: tuple[int, int, list[str]] | None
+
+    Test 1 Normal test effort:
+    >>> print(optimal_path(graph, "a", "f", "effort"))
+    (6, 7, ['a', 'c', 'd', 'f'])
+
+    Test 2 Normal test effort:
+    >>> print(optimal_path(graph, "c", "f", "effort"))
+    (5, 7, ['c', 'd', 'f'])
+
+    Test 3 Negative test effort:
+    >>> print(optimal_path(graph, "e", "e", "effort"))
+    (0, 0, ['e'])
+
+    Test 1 Normal test distraction:
+    >>> print(optimal_path(graph, "a", "f", "distraction"))
+    (10, 11, ['a', 'b', 'd', 'f'])
+
+    Test 2 Normal test distraction:
+    >>> print(optimal_path(graph, "c", "f", "distraction"))
+    (11, 11, ['c', 'a', 'b', 'd', 'f'])
+
+    Test 3 Negative test distraction:
+    >>> print(optimal_path(graph, "f", "f", "distraction"))
+    (0, 0, ['f'])
+
+    Test 1 Normal test combined:
+    >>> print(optimal_path(graph, "a", "f", "combined"))
+    (10, 11, ['a', 'b', 'd', 'f'])
+
+    Test 2 Normal test combined:
+    >>> print(optimal_path(graph, "b", "a", "combined"))
+    (7, 8, ['b', 'd', 'c', 'a'])
+
+    Test 3 Negative test combined:
+    >>> print(optimal_path(graph, "b", "b", "combined"))
+    (0, 0, ['b'])
+    """
     if visited is None:
         visited = set()
     if path is None:
@@ -327,14 +420,9 @@ def mode_choice():
     return mode
 
 if __name__ == "__main__":
-    cat, house = positions()
-    mode = mode_choice()
-    print(greedy_approach(graph, "a", "f", "effort"))
-    # (['a', 'c', 'd', 'f'], (6, 7))
-    print(greedy_approach(graph, "a", "f", "combined"))
-    # [(['a', 'b', 'd', 'f'], (10, 11)), (['a', 'c', 'd', 'f'], (6, 7))]
-    print(greedy_approach(graph, "c", "f", "distraction"))
-    # (['c', 'd', 'b', 'a'], (9, 10))
+    print("Running doctests...\n")
+    doctest.testmod(verbose=True)
+    print(f"some functions (positions and mode_choice) have no doctest because they take inputs")
 
 
 

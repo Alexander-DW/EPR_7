@@ -10,14 +10,17 @@ from blatt7_greedyansatz import positions, graph, greedy_approach, mode_choice, 
 while True:
     cat, house = positions()
     method = input("Which method do you want to use [greedy approach: 1 or optimal approach: 2]: ")
-    while method !=1 and method !=2:
-        method = input("Please pick either 1 for greedy or 2 for optimal! : ")
+    while method != "1" and method != "2":
+         method = input("Please pick either 1 for greedy or 2 for optimal! : ")
     mode = mode_choice()
-    if method == 1:
+    if method == "1":
         if mode == "combined":
             pareto = greedy_approach(graph, cat, house, mode)
-            for result in pareto:
-                print(result)
+            if cat == house:
+                print(pareto)
+            else:
+                for result in pareto:
+                    print(result)
         else:
             #effort, distraction, path = greedy_ansatz(graph, cat, house, mode)
             print(greedy_approach(graph, cat, house, mode))
@@ -27,8 +30,8 @@ while True:
             print("No path found (optimal_path returned None).")
         else:
             effort, distraction, path = result
-            print(
-                f"Optimal ({mode}) -> effort: {effort}, distraction: {distraction}, path: {path}\n")
+
+            print((path, (effort, distraction)))
 
     again = input("Run the code again [y/n]: ").lower()
     while again not in ["y", "n", "no", "yes", "j", "ja", "nein"]:
